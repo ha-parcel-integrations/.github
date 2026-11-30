@@ -25,7 +25,7 @@ Thanks for helping improve these Home Assistant projects! 🎉
 
 - CI (validation + tests) **runs automatically** on your PR — no need to ask.
 - A **maintainer reviews and merges**; contributors don't self-merge.
-- Keep **commit messages to a single line**.
+- Write **Conventional Commit** subjects, with a short body only when the reason isn't obvious; see [Commits](CONVENTIONS.md#commits).
 - Update docs (README / `CLAUDE.md`) where behaviour changes.
 - Fill in the PR template (What / Why / Changes + checklist).
 
