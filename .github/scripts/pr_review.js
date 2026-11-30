@@ -7,7 +7,7 @@ const SUITE_DOCUMENTS = ["CONVENTIONS.md", "PARCEL_CONTRACT.md"];
 const REPO_DOCUMENT = "CLAUDE.md";
 const MAX_REVIEWS_PER_RUN = 10;
 const MAX_FINDINGS = 10;
-const MAX_PROBLEM_LENGTH = 600;
+const MAX_PROBLEM_LENGTH = 1500;
 const MIN_RULE_LENGTH = 20;
 // Characters, roughly four to a token: the diff and the changed files together.
 const MAX_INPUT_CHARS = 600_000;
@@ -33,7 +33,7 @@ const SCHEMA = {
           },
           problem: {
             type: "string",
-            description: "Two or three plain sentences: what the change does, why that conflicts with the rule, what would resolve it.",
+            description: `Two or three plain sentences, under 600 characters: what the change does, why that conflicts with the rule, what would resolve it.`,
           },
         },
         required: ["file", "line", "document", "rule", "problem"],
@@ -309,13 +309,9 @@ async function review({ github, core, owner, repo, number, manual, dryRun, botLo
   for (const { finding, reason: why } of dropped) core.info(`${name}: dropped a finding, ${why}: ${JSON.stringify(finding)}`);
 
   const body = render({ findings: kept, sha: pull.head.sha, repository: `${owner}/${repo}`, baseRef: pull.base.ref, unread });
-  await core.summary
-    .addHeading(`${name}${dryRun ? " (dry run)" : ""}`)
-    .addRaw(`\n${body}\n\n`)
-    .addRaw(
-      `Kept ${kept.length}, dropped ${dropped.length}. Tokens: ${usage.input_tokens ?? 0} input, ${usage.cache_creation_input_tokens ?? 0} cache write, ${usage.cache_read_input_tokens ?? 0} cache read, ${usage.output_tokens ?? 0} output.\n`,
-    )
-    .write();
+  const tally = `${name}: kept ${kept.length}, dropped ${dropped.length}. Tokens: ${usage.input_tokens ?? 0} input, ${usage.cache_creation_input_tokens ?? 0} cache write, ${usage.cache_read_input_tokens ?? 0} cache read, ${usage.output_tokens ?? 0} output.`;
+  core.info(tally);
+  await core.summary.addHeading(`${name}${dryRun ? " (dry run)" : ""}`).addRaw(`\n${body}\n\n${tally}\n`).write();
   if (dryRun) {
     core.info(body);
     return true;
