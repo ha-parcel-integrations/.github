@@ -494,11 +494,23 @@ normaliser, a summary sensor, the calendar or the event logic.
   data is written to the recorder database, so `raw` there can hold personal
   data (HACS reviewers flag it on every submission); it stays in for now
   because automations read it, and stripping it is a contract change for every
-  carrier and the aggregator. The one exception is a code that opens or signs
-  in to something (a locker PIN, a token): that never goes into `raw`. The
+  carrier and the aggregator. Two things never go into `raw`: a code that opens
+  or signs in to something (a locker PIN, a token), and live coordinates (see
+  *Live delivery* below). The
   **aggregator** re-emits these under a unified prefix with `raw` stripped —
   onboard a new carrier there by adding its HA domain to `KNOWN_CARRIERS` +
   `CARRIER_EVENT_PREFIXES`, nothing else.
+- **Live delivery: the stop count in `raw`, the position in a tracker.** While
+  a parcel is `out_for_delivery`, a carrier that reports the driver's remaining
+  stops publishes them as `raw.stops_away` (`int | None`, `None` at any other
+  time); a carrier that only says "more than N" adds
+  `raw.stops_away_is_minimum`. It is not a canonical field, so the aggregator
+  does not carry it. The driver's position and the delivery address'
+  coordinates never reach `raw`, attributes or events. The position becomes an
+  opt-in `device_tracker` per out-for-delivery parcel (off by default, set in
+  the options; ha-amazon is the reference), built only once a real position
+  has been seen on that carrier. The address' coordinates are never published.
+  Diagnostics redacts both.
 - **First refresh runs in `__init__.py`** (before forwarding platforms), so a
   transient fetch failure fails setup cleanly and Home Assistant retries — never
   in a platform.
