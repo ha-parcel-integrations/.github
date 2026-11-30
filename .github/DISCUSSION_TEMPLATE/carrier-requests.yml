@@ -74,6 +74,21 @@ body:
         - "Not sure"
     validations:
       required: true
+  - type: textarea
+    id: account_signup
+    attributes:
+      label: Where can I register for that account?
+      description: |
+        **Required if you answered *Yes* above:** link the sign-up page (or name
+        the app) and tell us where the parcel overview is once you are logged
+        in. We cannot build account support without it. A login for business
+        senders, or a tracking page without a sign-up, is not a customer
+        account.
+
+        Answered *No* or *Not sure*? Write `n/a`.
+      placeholder: "e.g. https://www.example.com/register — after logging in, my parcels are listed under 'My parcels'"
+    validations:
+      required: true
   - type: dropdown
     id: help
     attributes:
