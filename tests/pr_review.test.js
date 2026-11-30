@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { defuse, groundedFindings, readStream, render, sectionOf, skipReason } = require("../.github/scripts/pr_review.js");
+const { defuse, groundedFindings, maintainerJoined, readStream, render, sectionOf, skipReason } = require("../.github/scripts/pr_review.js");
 
 const DOCUMENT = `# Parcel contract
 
@@ -56,6 +56,11 @@ test("bots, drafts and release pull requests are skipped", () => {
   assert.ok(skipReason({ ...pull, user: { type: "Bot" } }, true));
   assert.ok(skipReason({ ...pull, head: { ref: "automation/release", repo } }, true));
   assert.ok(skipReason({ ...pull, base: { repo: { ...repo, private: true } } }, true));
+});
+
+test("a maintainer's comment or review is recognised by login", () => {
+  assert.ok(maintainerJoined([{ user: { login: "peter-mdf" }, author_association: "CONTRIBUTOR" }]));
+  assert.ok(!maintainerJoined([{ user: { login: "someone" } }, { user: null }]));
 });
 
 test("the stream is reassembled across chunk boundaries", async () => {

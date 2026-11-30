@@ -3,6 +3,9 @@ const { accessToken } = require("./ai_release_notes.js");
 
 const MODEL = "claude-opus-5-5";
 const MARKER = "<!-- suite-pr-review";
+// By login: the app cannot see a private organization membership, so
+// author_association would not tell it who maintains the suite.
+const MAINTAINERS = new Set(["peter-mdf"]);
 const SUITE_DOCUMENTS = ["CONVENTIONS.md", "PARCEL_CONTRACT.md"];
 const REPO_DOCUMENT = "CLAUDE.md";
 const MAX_REVIEWS_PER_RUN = 10;
@@ -278,6 +281,10 @@ function skipReason(pull, manual) {
   return null;
 }
 
+function maintainerJoined(activity) {
+  return activity.some((item) => MAINTAINERS.has(item.user?.login));
+}
+
 async function review({ github, core, owner, repo, number, manual, dryRun, botLogin, token }) {
   const name = `${repo}#${number}`;
   const { data: pull } = await github.rest.pulls.get({ owner, repo, pull_number: number });
@@ -287,16 +294,23 @@ async function review({ github, core, owner, repo, number, manual, dryRun, botLo
     return false;
   }
 
-  let previous;
-  if (!dryRun) {
-    const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
-    // Only the bot's own comment counts, or anyone could paste the marker to
-    // keep their change from being checked.
-    previous = comments.find((comment) => comment.user.login === botLogin && comment.body.startsWith(MARKER));
-    if (previous?.body.startsWith(`${MARKER} sha=${pull.head.sha} `)) {
-      core.info(`${name}: already checked at ${pull.head.sha.slice(0, 7)}.`);
+  const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
+  // Only the bot's own comment counts, or anyone could paste the marker to keep
+  // their change from being checked.
+  const previous = comments.find((comment) => comment.user.login === botLogin && comment.body.startsWith(MARKER));
+  // Once a maintainer is in the conversation a first automated comment only
+  // talks over them. An existing one is still kept up to date, which notifies
+  // nobody.
+  if (!manual && !previous) {
+    const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: number, per_page: 100 });
+    if (maintainerJoined([...comments, ...reviews])) {
+      core.info(`${name}: skipped, a maintainer has already responded.`);
       return false;
     }
+  }
+  if (!dryRun && previous?.body.startsWith(`${MARKER} sha=${pull.head.sha} `)) {
+    core.info(`${name}: already checked at ${pull.head.sha.slice(0, 7)}.`);
+    return false;
   }
 
   const documents = Object.fromEntries(SUITE_DOCUMENTS.map((file) => [file, fs.readFileSync(file, "utf8")]));
@@ -351,4 +365,4 @@ async function reviewPullRequests({ github, context, core }) {
 }
 
 module.exports = reviewPullRequests;
-Object.assign(module.exports, { defuse, groundedFindings, readStream, render, sectionOf, skipReason });
+Object.assign(module.exports, { defuse, groundedFindings, maintainerJoined, readStream, render, sectionOf, skipReason });

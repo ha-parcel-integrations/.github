@@ -75,7 +75,10 @@ repository's `CLAUDE.md`. Claude reports only conflicts it can quote a written
 rule for, and does not repeat what CI checks. The result is one comment per pull
 request, rewritten when new commits arrive. It never approves or blocks.
 
-Bots, drafts, release pull requests and private repositories are skipped. The
+Bots, drafts, release pull requests and private repositories are skipped, and
+so is a pull request a maintainer has already commented on or reviewed before the
+app did; naming it in a manual run checks it anyway. The maintainers are listed
+by login in `pr_review.js`. The
 pull request is read through the API and nothing from it is executed, which is
 why forks need no workflow of their own.
 
