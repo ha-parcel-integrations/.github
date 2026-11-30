@@ -54,3 +54,16 @@ There is no automated pre-release. The suite's `X.Y.ZbN` builds are made by
 hand, and the automation stays out of their way: publishing only acts on a
 merged `automation/release` PR, and the release manager skips pre-releases when
 it looks for the base version.
+
+## Carrier request follow-up
+
+`carrier-request-followup.yml` runs in this repository when someone opens a
+discussion in the carrier requests category. Claude reads the request next to
+the docs site's supported carrier list and posts at most three follow-up
+questions, plus a warning when the post exposes a tracking number or personal
+details. It comments once, never on a maintainer's own request, and stays
+silent when there is nothing to ask.
+
+Run it manually with a discussion number and `dry-run` enabled to see the
+comment in the run summary without posting it.
+

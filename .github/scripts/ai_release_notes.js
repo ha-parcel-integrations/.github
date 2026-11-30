@@ -215,4 +215,4 @@ async function aiReleaseNotes(changes, helpWanted, credits, repo, { github, cont
   );
 }
 
-module.exports = { aiReleaseNotes };
+module.exports = { aiReleaseNotes, accessToken };

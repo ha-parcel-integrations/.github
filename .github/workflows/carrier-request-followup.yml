@@ -1,0 +1,48 @@
+name: Carrier request follow-up
+
+on:
+  workflow_dispatch:
+    inputs:
+      discussion:
+        description: Discussion number
+        required: true
+        type: number
+      dry-run:
+        description: Show the comment without posting it
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  discussions: write
+  id-token: write
+
+jobs:
+  follow-up:
+    name: Ask follow-up questions
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.discussion.category.slug == 'carrier-requests'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout the supported carrier list
+        uses: actions/checkout@v7
+        with:
+          repository: ha-parcel-integrations/ha-parcel-integrations.github.io
+          path: .docs
+          sparse-checkout: data
+
+      - name: Ask follow-up questions
+        uses: actions/github-script@v9
+        env:
+          CARRIERS_PATH: .docs/data/carriers.yml
+          DISCUSSION_NUMBER: ${{ inputs.discussion }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        with:
+          script: |
+            const followUp = require("./.github/scripts/carrier_request_followup.js");
+            await followUp({ github, context, core });
