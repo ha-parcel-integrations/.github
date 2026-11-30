@@ -1,0 +1,64 @@
+name: Pull request review
+
+# Checks open pull requests across the organization against CONVENTIONS.md,
+# PARCEL_CONTRACT.md and the repository's CLAUDE.md. It runs here on a schedule
+# so that pull requests from forks need no workflow of their own, and it only
+# reads their contents through the API.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      pull-request:
+        description: One pull request as repository#number; empty for every open one
+        required: false
+        type: string
+      dry-run:
+        description: Show the comment in the run summary without posting it
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  id-token: write
+
+concurrency:
+  group: pr-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    name: Check pull requests against the suite rules
+    # Scheduled runs post, so they stay off until the repository variable says so.
+    if: github.event_name == 'workflow_dispatch' || vars.PR_REVIEW_POST == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Sign in as the review app
+        id: app
+        if: vars.PR_REVIEW_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.PR_REVIEW_CLIENT_ID }}
+          private-key: ${{ secrets.PR_REVIEW_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: read
+          permission-pull-requests: write
+
+      - name: Review pull requests
+        uses: actions/github-script@v9
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+          PULL_REQUEST: ${{ inputs.pull-request }}
+          BOT_LOGIN: ${{ steps.app.outputs.app-slug && format('{0}[bot]', steps.app.outputs.app-slug) || '' }}
+        with:
+          github-token: ${{ steps.app.outputs.token || github.token }}
+          script: |
+            const reviewPullRequests = require("./.github/scripts/pr_review.js");
+            await reviewPullRequests({ github, context, core });

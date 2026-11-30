@@ -67,3 +67,27 @@ silent when there is nothing to ask.
 Run it manually with a discussion number and `dry-run` enabled to see the
 comment in the run summary without posting it.
 
+## Pull request review
+
+`pr-review.yml` runs in this repository every hour and checks open pull requests
+across the organization against `CONVENTIONS.md`, `PARCEL_CONTRACT.md` and the
+repository's `CLAUDE.md`. Claude reports only conflicts it can quote a written
+rule for, and does not repeat what CI checks. The result is one comment per pull
+request, rewritten when new commits arrive. It never approves or blocks.
+
+Bots, drafts, release pull requests and private repositories are skipped. The
+pull request is read through the API and nothing from it is executed, which is
+why forks need no workflow of their own.
+
+Run it manually with `dry-run` enabled to see the comment in the run summary
+without posting it; name one pull request as `repository#number`, or leave the
+field empty for every open one. The summary of this public repository is public.
+
+Posting needs a GitHub App, so comments carry its name:
+
+1. Create an app in the organization without a webhook, with repository
+   permissions `Contents: read` and `Pull requests: read and write`, and install
+   it on all repositories.
+2. Add its client ID as the repository variable `PR_REVIEW_CLIENT_ID` and a
+   private key as the secret `PR_REVIEW_PRIVATE_KEY`, both on this repository.
+3. Set the repository variable `PR_REVIEW_POST` to `true` to start the schedule.
