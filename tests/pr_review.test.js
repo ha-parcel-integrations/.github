@@ -41,11 +41,27 @@ test("posted text cannot ping, reference an issue or open markup", () => {
   assert.strictEqual(defuse("@someone #12 <img src=x> a < b"), "@​someone #​12 <​img src=x> a < b");
 });
 
+const rendered = (findings) =>
+  render({
+    documents: ["CONVENTIONS.md", "PARCEL_CONTRACT.md"],
+    findings,
+    sha: "abcdef1234",
+    repository: "o/r",
+    baseRef: "main",
+    unread: ["icon.png"],
+  });
+
 test("the comment records the commit it checked", () => {
-  const body = render({ findings: [], sha: "abcdef1234", repository: "o/r", baseRef: "main", unread: ["icon.png"] });
+  const body = rendered([]);
   assert.ok(body.startsWith("<!-- suite-pr-review sha=abcdef1234 -->"));
-  assert.match(body, /No conflicts found/);
   assert.match(body, /`icon\.png`/);
+});
+
+test("the checklist names every attached document with its result", () => {
+  const body = rendered([{ ...finding(), section: "`delivered`" }]);
+  assert.match(body, /✅ \[CONVENTIONS\.md\]\(.+\): no conflicts found/);
+  assert.match(body, /⚠️ \[PARCEL_CONTRACT\.md\]\(.+\): 1 finding\n/);
+  assert.doesNotMatch(body, /CLAUDE\.md/);
 });
 
 test("bots, drafts and release pull requests are skipped", () => {

@@ -73,7 +73,8 @@ comment in the run summary without posting it.
 across the organization against `CONVENTIONS.md`, `PARCEL_CONTRACT.md` and the
 repository's `CLAUDE.md`. Claude reports only conflicts it can quote a written
 rule for, and does not repeat what CI checks. The result is one comment per pull
-request, rewritten when new commits arrive. It never approves or blocks.
+request with a checklist of the documents it was checked against, rewritten when
+new commits arrive. It never approves or blocks.
 
 Bots, drafts, release pull requests and private repositories are skipped, and
 so is a pull request a maintainer has already commented on or reviewed before the

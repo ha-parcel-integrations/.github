@@ -122,9 +122,23 @@ function documentUrl(name, repository, baseRef) {
   return `https://github.com/${repo}/blob/${ref}/${name}`;
 }
 
-function render({ findings, sha, repository, baseRef, unread }) {
-  const lines = [`${MARKER} sha=${sha} -->`, `**Check against the suite's written rules** for ${sha.slice(0, 7)}`, ""];
-  if (!findings.length) lines.push("No conflicts found.");
+// Built from what was actually attached, never from the model's own account.
+function checklist(documents, findings, repository, baseRef) {
+  return documents.map((name) => {
+    const count = findings.filter((finding) => finding.document === name).length;
+    const result = count ? `${count} finding${count === 1 ? "" : "s"}` : "no conflicts found";
+    return `- ${count ? "⚠️" : "✅"} [${name}](${documentUrl(name, repository, baseRef)}): ${result}`;
+  });
+}
+
+function render({ documents, findings, sha, repository, baseRef, unread }) {
+  const lines = [
+    `${MARKER} sha=${sha} -->`,
+    `**Check against the suite's written rules** for ${sha.slice(0, 7)}`,
+    "",
+    ...checklist(documents, findings, repository, baseRef),
+    "",
+  ];
   findings.forEach((finding, index) => {
     const where = finding.file ? `\`${finding.file.replace(/`/g, "")}\`${finding.line > 0 ? ` line ${finding.line}` : ""}` : "Commits";
     const source = [finding.document, finding.section && defuse(finding.section)].filter(Boolean).join(" › ");
@@ -322,7 +336,7 @@ async function review({ github, core, owner, repo, number, manual, dryRun, botLo
   const { kept, dropped } = groundedFindings(findings, documents, paths);
   for (const { finding, reason: why } of dropped) core.info(`${name}: dropped a finding, ${why}: ${JSON.stringify(finding)}`);
 
-  const body = render({ findings: kept, sha: pull.head.sha, repository: `${owner}/${repo}`, baseRef: pull.base.ref, unread });
+  const body = render({ documents: Object.keys(documents), findings: kept, sha: pull.head.sha, repository: `${owner}/${repo}`, baseRef: pull.base.ref, unread });
   const tally = `${name}: kept ${kept.length}, dropped ${dropped.length}. Tokens: ${usage.input_tokens ?? 0} input, ${usage.cache_creation_input_tokens ?? 0} cache write, ${usage.cache_read_input_tokens ?? 0} cache read, ${usage.output_tokens ?? 0} output.`;
   core.info(tally);
   await core.summary.addHeading(`${name}${dryRun ? " (dry run)" : ""}`).addRaw(`\n${body}\n\n${tally}\n`).write();
