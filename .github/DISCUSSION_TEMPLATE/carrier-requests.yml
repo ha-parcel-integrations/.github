@@ -61,16 +61,23 @@ body:
   - type: dropdown
     id: account
     attributes:
-      label: Does the carrier have a customer account in that country?
+      label: Can you log in at this carrier and see your incoming parcels?
       description: |
-        An account with a parcel overview lets us discover parcels
-        automatically, like DHL, PostNL and DPD. Without one, you register each
-        tracking number yourself — like GLS, Dragonfly and Trunkrs. Both models
-        are fine; they are simply different integrations.
+        This is about a personal account for people who **receive** parcels: you
+        sign up, log in on the carrier's website or app, and the parcels on
+        their way to you are listed without typing a tracking number. That lets
+        us discover parcels automatically, like DHL, PostNL and DPD.
+
+        These do **not** count: a tracking page where you enter a number (even
+        with a postcode), the order history of the webshop you bought from, a
+        login for businesses that send parcels, or a developer portal. Without
+        a personal account you register each tracking number yourself — like
+        GLS, Dragonfly and Trunkrs. Both models are fine; they are simply
+        different integrations.
       options:
-        - "Yes, and I have one — I log in and see all my parcels"
-        - "Yes, but I do not have an account myself"
-        - "No — I only get a tracking link per parcel"
+        - "Yes — I log in myself and my incoming parcels are listed"
+        - "Yes, it exists, but I do not have an account myself"
+        - "No — I can only follow a parcel with its tracking number or link"
         - "Not sure"
     validations:
       required: true
@@ -81,9 +88,7 @@ body:
       description: |
         **Required if you answered *Yes* above:** link the sign-up page (or name
         the app) and tell us where the parcel overview is once you are logged
-        in. We cannot build account support without it. A login for business
-        senders, or a tracking page without a sign-up, is not a customer
-        account.
+        in. We cannot build account support without it.
 
         Answered *No* or *Not sure*? Write `n/a`.
       placeholder: "e.g. https://www.example.com/register — after logging in, my parcels are listed under 'My parcels'"
