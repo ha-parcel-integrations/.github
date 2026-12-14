@@ -101,7 +101,7 @@ release notes for one (see `.github/scripts/ai_release_notes.js`).
 - Leave dev-only changes (gitignore, CI, tooling) out of the notes.
 - **If the repo has open `help wanted` issues, link them before the footer.**
   One line, e.g. `🙋 [N open questions need a real parcel to answer](https://github.com/ha-parcel-integrations/<repo>/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)`.
-  Pre-1.0 carriers almost always have some — this is how a tester finds them
+  A carrier with unconfirmed data almost always has some — this is how a tester finds them
   without digging through the issue tracker.
 - **No "Also new in the family" section.** New sibling carriers are not listed in
   a carrier's release notes — the list outgrew the format and went stale the

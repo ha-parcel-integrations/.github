@@ -99,10 +99,11 @@ shared parts.
   introduction that sends visitors to the website — so a new carrier needs
   nothing here.
 
-## Pre-1.0 releases (early carriers)
+## Unconfirmed data
 
-A carrier below `1.0.0` still has unconfirmed data — inferred status vocabularies,
-guessed payload shapes, roles or fields we've never seen populated in live data.
+Any carrier, whatever its version, can hold data we have not confirmed yet —
+inferred status vocabularies, guessed payload shapes, roles or fields we've
+never seen populated in live data.
 
 - **Every such unknown must log a one-shot `WARNING`** with a copy-paste
   `issues/new?template=unrecognised_status.yml` link, so real users report it.
@@ -406,7 +407,7 @@ is real, and write it next to the code.
   option, a field, a redaction or a guarantee, the code must do it. Reviewers
   read the two side by side.
 - **Warnings that guard an unconfirmed guess log once**, not on every poll (see
-  *Pre-1.0 releases*), and a status the main field does not map falls back to
+  *Unconfirmed data*), and a status the main field does not map falls back to
   the newest history event before it becomes `unknown`.
 
 ## Engineering principles (integrations)
