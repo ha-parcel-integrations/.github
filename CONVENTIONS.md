@@ -465,8 +465,8 @@ normaliser, a summary sensor, the calendar or the event logic.
   `history`, `raw`.
 - **`contents`** is `str | None`, top-level so it survives the aggregator's
   `raw` stripping. Precedence: the user's text (stored by `track_parcel` /
-  `update_contents`) > a name the user set in the carrier's own account (Canada
-  Post `userDescription` only) > what the carrier's payload says > `None`.
+  `update_contents`) > a name the user set in the carrier's own account
+  > what the carrier's payload says > `None`.
   `normalize_parcel` stays pure and fills only the carrier's value; the
   coordinator overlays the user's text right after normalising, before sorting,
   events and the delivered split, looked up by the stored tracking code, else
