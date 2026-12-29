@@ -434,6 +434,12 @@ principles behind them; the lists after each are examples, not the full rule.
    or events. Diagnostics redacts everything personal in what is actually
    stored, spelled exactly as it is stored; compare the redaction list with a
    real fixture.
+   The **device name** counts too: it ends up in every entity's friendly name
+   and entity ID, which every Home Assistant user can read, not just admins. So
+   no phone number, email address, username or customer name in it, also not
+   via `entry.title`. Name an account device `<Carrier> account`, with at most
+   the last few characters of the identifier to tell accounts apart. The entry
+   title and the reauth text are only shown to admins and may name the account.
 5. **Every source behaves the same.** A carrier with more than one source or
    direction (inbox and tracking codes, incoming and outgoing) gives each the
    same events, sensors and "last update"; a per-parcel sensor looks in every
