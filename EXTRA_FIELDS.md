@@ -92,7 +92,17 @@ with one row per field:
 - Top-level fields come first. An object or list whose fields are listed one by
   one gets its own heading, a line saying what it is, and its own table. The
   rows keep the full path (`last_status.step`), as in the code and the log.
-- A carrier with several countries or sources has one table for each.
+- **One field list per response shape**, not per country or sign-in method. Each
+  shape has its own `extra_fields.py` next to its normaliser.
+  - Sources that send the same record share one list. The table gets a
+    *Sent by* column (ha-airmee: tracking and account).
+  - Different records get a file each in `docs/api-fields/`, named after the
+    country and source: `tracking.md` and `account.md` for ha-bpost, `nl.md`
+    or `pl-account.md` for a carrier with several countries.
+    `docs/api-fields.md` then holds the introduction and a table that links to
+    them.
+  - The same field name in two records is not proof that they are the same.
+    When in doubt, keep two lists.
 - The README links to it from the section on parcel attributes.
 
 ## 6. Tests
