@@ -432,8 +432,8 @@ principles behind them; the lists after each are examples, not the full rule.
    Home Assistant's own reauth, never by starting flows by hand. Reauth tests
    use an entry that has a unique id, as real ones do.
 4. **Sensitive data goes nowhere others can see it.** Codes that open
-   something (a locker PIN) or sign in (tokens) never reach `raw`, attributes
-   or events. Diagnostics redacts everything personal in what is actually
+   something (a locker PIN) or sign in (tokens) never reach `raw`, `extra`,
+   attributes or events. Diagnostics redacts everything personal in what is actually
    stored, spelled exactly as it is stored; compare the redaction list with a
    real fixture.
    The **device name** counts too: it ends up in every entity's friendly name
@@ -471,6 +471,12 @@ normaliser, a summary sensor, the calendar or the event logic.
   `status`, `raw_status`, `delivered`, `delivered_at`, `planned_from`,
   `planned_to`, `pickup`, `pickup_point`, `url`, `weight`, `dimensions`,
   `history`, `raw`.
+- **`extra` replaces `raw`, one carrier at a time.** `extra` is an allowlist
+  of the carrier's other useful, non-personal fields. The rules, the shared
+  names and the `docs/api-fields.md` every carrier keeps are in
+  [`EXTRA_FIELDS.md`](EXTRA_FIELDS.md); read it before touching either
+  attribute. What this section says about `raw` holds for carriers that have
+  not moved yet.
 - **`contents`** is `str | None`, top-level so it survives the aggregator's
   `raw` stripping. Precedence: the user's text (stored by `track_parcel` /
   `update_contents`) > a name the user set in the carrier's own account

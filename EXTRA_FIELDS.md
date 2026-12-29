@@ -1,0 +1,105 @@
+# Extra fields
+
+Applies to every carrier integration. `PARCEL_CONTRACT.md` covers the fields
+every parcel has. This file covers everything else a carrier sends: what we
+publish under `extra`, what we leave out, and where that is written down.
+
+**Transition.** `extra` replaces `raw`, which held the full carrier record. A
+carrier moves over in one breaking release and never publishes both. Until
+then its `raw` follows the rules in `CONVENTIONS.md`. ha-dragonfly is the
+reference.
+
+---
+
+## 1. What goes into `extra`
+
+`extra` is an allowlist. A field is published only when all three are true:
+
+1. it is about the parcel or its delivery;
+2. it is not personal: no names, addresses, phone numbers or account ids;
+3. it is useful in an automation or on a dashboard, and no contract field
+   already says it.
+
+Never in `extra`, opt-in or not: a code that opens or signs in to something (a
+locker PIN, a pickup code, a token), a link that opens without signing in, and
+live coordinates. `extra` is in every list sensor and in every event, and events
+are written to the recorder database.
+
+## 2. Shape
+
+- One flat dict, in the place `raw` had: last in the parcel.
+- Always present. Nothing to publish is `{}`.
+- A field without a value is left out, not `None`. `False` and `0` are values.
+- Names are `snake_case`.
+
+## 3. Names
+
+- **A field several carriers have, or that we add ourselves, uses the shared
+  name and format below.** Add a row before using a new one.
+- **A field only one carrier has keeps the carrier's own name** in
+  `snake_case`, with the value exactly as the carrier sends it.
+- **Not sure two fields mean the same? Keep the carrier's name.** A wrong shared
+  name is worse than two names.
+- A shared field most carriers can fill is a candidate for the parcel contract.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `live_eta` | ISO 8601 string with offset | The expected delivery moment, revised while the courier is on the way |
+| `stops_away` | `int` | Stops the driver has left before this one; only while `out_for_delivery` |
+| `stops_away_is_minimum` | `bool` | The carrier said "more than N" stops |
+| `delivery_photo_entity_id` | entity id | The `image` entity that holds the delivery photo |
+
+## 4. Every field gets a place
+
+`extra_fields.py` in each carrier places every known response field in one of
+two sets:
+
+- `EXTRA_FIELDS`: the path in the response and its name in `extra`;
+- `WITHHELD_FIELDS`: every other field we know of, whether we use it or not.
+
+A field in neither is left out of `extra` and logged as **one warning per
+restart**, with a link to report it. The warning holds **field names only, never
+values**. An object that is personal as a whole is listed as one entry, so
+nothing inside it is reported.
+
+Before a carrier's first release with `extra`, compare the two sets with a full
+real response. Otherwise every user gets a warning about fields we simply had
+not written down yet.
+
+Diagnostics keeps the full response, redacted, so a new field or status can
+still be looked into.
+
+## 5. `docs/api-fields.md` in every carrier
+
+Each carrier repository documents what the carrier sends and what we do with it,
+with one row per field:
+
+| Column | Holds |
+|---|---|
+| Field | the path in the response |
+| Type | the type as the carrier sends it, with the known values or unit where that helps |
+| In `extra` as | the published name, or `–` |
+| Used by the integration for | the contract fields it fills, or `–` |
+| Why | why it is or is not published |
+
+- **Type** holds only what a real response has shown. Anything else is
+  `not confirmed`. A field in `extra` always has a confirmed type. The type is
+  documentation: the integration does not check it.
+- The text says "the carrier", not its name, so it reads the same in every
+  repository.
+- It holds field names, types and what the fields are for. Endpoints, sample responses,
+  headers and anything about signing in stay out.
+- Top-level fields come first. An object or list whose fields are listed one by
+  one gets its own heading, a line saying what it is, and its own table. The
+  rows keep the full path (`last_status.step`), as in the code and the log.
+- A carrier with several countries or sources has one table for each.
+- The README links to it from the section on parcel attributes.
+
+## 6. Tests
+
+- `extra` holds only the published fields, and is `{}` for a parcel the carrier
+  has not scanned yet.
+- The known sample responses log no unknown field.
+- An unknown field is logged once, and no value is in the log.
+- `docs/api-fields.md` lists exactly the fields in `extra_fields.py`, each
+  under its own heading, and every field in `extra` has a confirmed type.

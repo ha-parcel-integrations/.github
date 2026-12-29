@@ -29,7 +29,10 @@ is a bug.
 4. **Timestamps are ISO 8601 strings with an offset.** A carrier's naive local
    time gets the carrier's own zone, never UTC by assumption. Epoch numbers are
    UTC.
-5. **`raw` is the full carrier record.** Exceptions are listed in
+5. **`raw` is being replaced by `extra`.** `extra` takes the last place in the
+   order above and holds a small selection of the carrier's other fields; see
+   [`EXTRA_FIELDS.md`](EXTRA_FIELDS.md). A carrier that has not moved yet still
+   publishes `raw`, the full carrier record. Exceptions are listed in
    `CONVENTIONS.md`, such as codes that open or sign in to something.
 
 ---
