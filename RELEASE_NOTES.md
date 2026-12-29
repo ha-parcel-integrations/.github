@@ -2,7 +2,7 @@
 
 `ha-parcel-integrations` is a suite of independent Home Assistant custom
 integrations, one per parcel carrier (PostNL, DPD, GLS, ...), each installed
-by end users through HACS. A release note is read by someone deciding whether
+by end users through the Marketplace. A release note is read by someone deciding whether
 to update a live Home Assistant instance — not a developer reading a diff —
 so it has to stand on its own: what changed, what they'll now see, without
 any of the internal reasoning or code that produced it.

@@ -71,7 +71,7 @@ module.exports = async ({ github, context, core }) => {
     });
   }
 
-  // Released as a draft first: HACS downloads the archive by asset name, so a
+  // Released as a draft first: the Marketplace downloads the archive by asset name, so a
   // release must never be visible without one attached.
   if (!release) {
     ({ data: release } = await github.rest.repos.createRelease({

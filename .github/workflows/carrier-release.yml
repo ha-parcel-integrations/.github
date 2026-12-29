@@ -46,9 +46,9 @@ jobs:
           ref: ${{ inputs.head-sha }}
           path: carrier
 
-      # HACS unpacks the archive straight into custom_components/<domain>, so
+      # The Marketplace unpacks the archive straight into custom_components/<domain>, so
       # the archive holds the component's files without a directory above them.
-      - name: Build the HACS archive
+      - name: Build the install archive
         env:
           DOMAIN: ${{ inputs.domain }}
         run: |

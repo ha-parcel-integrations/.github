@@ -71,7 +71,7 @@ comment in the run summary without posting it.
 
 `pr-review.yml` runs in this repository every hour and checks open pull requests
 across the organization against `CONVENTIONS.md`, `PARCEL_CONTRACT.md` and the
-repository's `CLAUDE.md`. Claude reports only conflicts it can quote a written
+repository's `AGENTS.md`. Claude reports only conflicts it can quote a written
 rule for, and does not repeat what CI checks. The result is one comment per pull
 request with a checklist of the documents it was checked against, rewritten when
 new commits arrive. It never approves or blocks.

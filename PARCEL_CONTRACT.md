@@ -7,7 +7,7 @@ sensor a parcel is in**. The status mapping itself (which carrier word becomes
 which `ParcelStatus`) stays in each carrier's `parcels.py`.
 
 A rule here is a promise every carrier keeps. A carrier that cannot keep one
-writes the reason in its own `CLAUDE.md`. A divergence that is not written down
+writes the reason in its own `AGENTS.md`. A divergence that is not written down
 is a bug.
 
 ---
@@ -186,7 +186,7 @@ keeps the original.
   moment the carrier says so.
 - A courier picking a parcel up from the sender is **not** `pickup`.
 - A carrier without pickup-point delivery publishes a constant `False`, and its
-  `CLAUDE.md` says so.
+  `AGENTS.md` says so.
 
 ### `pickup_point`
 
@@ -263,10 +263,10 @@ What follows from these rules:
   whenever the carrier can deliver to a pickup point, locker or shop at all.
   Not having seen the status or flag on a real parcel yet is no reason to leave
   them out: the sensor reads 0 until it is seen, and the missing evidence is
-  recorded in `PENDING_*` and the carrier's `CLAUDE.md`. The aggregator reads
+  recorded in `PENDING_*` and the carrier's `AGENTS.md`. The aggregator reads
   ready parcels from `awaiting_pickup`, so a missing sensor loses them.
 - A carrier that cannot deliver to pickup points or lockers exposes neither
-  sensor, writes that decision in its `CLAUDE.md`, and sets `pickup` to a
+  sensor, writes that decision in its `AGENTS.md`, and sets `pickup` to a
   constant `False`.
 
 ### 3.2 Sort order and retention

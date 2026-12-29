@@ -1,7 +1,7 @@
 # Shared conventions
 
 Conventions that apply to **every repository in this organization**. Individual
-repos keep their own `CLAUDE.md` for repo-specific details and point here for the
+repos keep their own `AGENTS.md` for repo-specific details and point here for the
 shared parts.
 
 > **General vs project-specific.** The *Workflow*, *Commits*, *Versioning &
@@ -64,11 +64,11 @@ shared parts.
   yet on the shared workflows follow the manual sequence: bump the version in
   `manifest.json` → commit `Bump version to X.Y.Z` → tag → push (branch + tag)
   → publish a GitHub release.
-- **Every release carries a HACS archive.** `hacs.json` sets `zip_release`,
+- **Every release carries an install archive.** `hacs.json` sets `zip_release`,
   `filename` (`<domain>.zip`, matching the `domain:` the repo's `Release`
   workflow passes to the shared one) and `hide_default_branch`, and the shared
-  workflow attaches that archive built from `custom_components/<domain>/`. HACS
-  reads `hacs.json` at the ref it downloads, so releases from before a carrier
+  workflow attaches that archive built from `custom_components/<domain>/`. The
+  Marketplace reads `hacs.json` at the ref it downloads, so releases from before a carrier
   switched keep installing the old way — but a carrier that sets `zip_release`
   without the shared workflow ships a version nobody can install.
 - **The release PR body is the release, verbatim — edit it before merging.**
@@ -144,7 +144,7 @@ never seen populated in live data.
   grows a second module. Tests of a *concern* that merely exercise one country
   (`tests/test_coordinator_de.py`) stay at the top level: they belong to the
   concern, not to the country package.
-- A code change updates the docs (`README` / `CLAUDE.md`) where behaviour changes.
+- A code change updates the docs (`README` / `AGENTS.md`) where behaviour changes.
 - **Fixtures built from a real captured payload must have every identifier
   scrubbed before they're committed** — tracking/parcel number, postal code,
   address, name, phone, email, any UUID tied to the sender who shared it.
@@ -173,7 +173,7 @@ never seen populated in live data.
 - Say "package" as well as "parcel" in titles and descriptions. The code and the
   contract use *parcel* throughout, but "package tracking" is the more common
   search term in English.
-- **README badge row is Release, Downloads, HACS, License, in that order.**
+- **README badge row is Release, Downloads, Marketplace, License, in that order.**
   The Downloads badge
   (`https://img.shields.io/github/downloads/ha-parcel-integrations/<repo>/total.svg`,
   linking to that repo's `/releases`) belongs on every carrier repo and the
@@ -182,7 +182,7 @@ never seen populated in live data.
 - **Two blockquotes follow the badge row, in this order: the family line**
   (`📦 Part of ha-parcel-integrations …`, linking to the docs site) **then the
   community line** (`💬 Questions or feedback? …`). The family line sits up top
-  so someone arriving from HACS sees there are sibling carriers without having
+  so someone arriving from the Marketplace sees there are sibling carriers without having
   to reach "Related integrations". It names the aggregator only as *optional*
   — never as a step — and it is the only place the intro says the repo is part of
   the family, so don't repeat it in a sentence further down. The template's
@@ -286,10 +286,12 @@ across the suite; run it before adding a language and after changing one.
   Do not create — or re-create — a repo-local `docs/api/`; the shared
   `.gitignore` still excludes that path so a stray local scratch file can never
   be published, but it is no longer where notes belong.
-- `CLAUDE.md` holds only HA-integration decisions (lifecycle, entities, options
+- **Agent instructions live in `AGENTS.md`**, the file every coding agent reads.
+  Don't add a `CLAUDE.md` next to it: Claude Code then skips `AGENTS.md`.
+- `AGENTS.md` holds only HA-integration decisions (lifecycle, entities, options
   model, caching/cost-control, redaction, event suppression) plus a one-line
   pointer to `carrier-research/<slug>/api/`. Do not duplicate API detail into
-  `CLAUDE.md`.
+  `AGENTS.md`.
 - Reverse-engineering notes are never published: nothing from the research repo
   — least of all the name of a project an endpoint was reconstructed from —
   appears in a public repo, its release notes or its commit messages.
@@ -313,11 +315,11 @@ trump older recollection.
 | Diagnostics | https://developers.home-assistant.io/docs/core/integration/diagnostics |
 | Translations | https://developers.home-assistant.io/docs/internationalization/core |
 
-Branding is handled by each repo's **local `brand/` folder** (HACS reads
+Branding is handled by each repo's **local `brand/` folder** (the Marketplace reads
 `icon.png` from it). The official `home-assistant/brands` repo is Core-only and
-does not apply to these HACS integrations — but its
+does not apply to these custom integrations — but its
 [image specification](https://github.com/home-assistant/brands#image-specification)
-still does, because the same file is what HACS shows and what the docs site
+still does, because the same file is what the Marketplace shows and what the docs site
 republishes as the carrier tile. CI enforces it
 (`.github/scripts/check_brand_icon.py`, in the `policy` job):
 
@@ -354,17 +356,17 @@ after every refresh: a quiet window (00:00–06:00, with two daily catch-up
 anchors), a hot tier (15 min) for a tracked parcel `out_for_delivery` within
 an hour of `planned_from`, a mid tier (45 min) for everything else in flight,
 a full stop for account-less carriers when nothing is tracked, a per-install
-stagger, and 429-aware backoff. See `ha-carrier-template/scaffold/CLAUDE.md`
+stagger, and 429-aware backoff. See `ha-carrier-template/scaffold/AGENTS.md`
 ("Dynamic polling") for the authoritative spec — this is a summary pointer,
 not a second copy to keep in sync by hand.
 
 A carrier that throttles harder than the 429 backoff handles documents that
-divergence in its own repo's `CLAUDE.md`, not here.
+divergence in its own repo's `AGENTS.md`, not here.
 
 ## Deliberate skill divergences (integrations)
 
 These diverge from the `ha-integration-knowledge` skill on purpose — that skill
-targets HA **Core**; these are **HACS** integrations. Do not "fix" them to match
+targets HA **Core**; these are **custom** integrations. Do not "fix" them to match
 the core rule.
 
 - **Inline API client** (no separate published library) is acceptable here.
@@ -373,7 +375,7 @@ the core rule.
 
 ## Code rules checked in CI (integrations)
 
-Reviews of the HACS submissions kept finding the same few mistakes, so they
+Reviews of the Marketplace submissions kept finding the same few mistakes, so they
 are checked mechanically. Fix the code; add an exception only when the reason
 is real, and write it next to the code.
 
@@ -403,7 +405,7 @@ is real, and write it next to the code.
   endpoint and compare. Only when the carrier answers differently, send the
   browser one and write down what it does without it:
   `# suite: allow browser user-agent (<what the carrier does>)`.
-- **A claim in a README or `CLAUDE.md` is a promise.** If the docs describe an
+- **A claim in a README or `AGENTS.md` is a promise.** If the docs describe an
   option, a field, a redaction or a guarantee, the code must do it. Reviewers
   read the two side by side.
 - **Warnings that guard an unconfirmed guess log once**, not on every poll (see
@@ -412,7 +414,7 @@ is real, and write it next to the code.
 
 ## Engineering principles (integrations)
 
-The HACS reviews keep finding the same kinds of mistakes. These are the
+The Marketplace reviews keep finding the same kinds of mistakes. These are the
 principles behind them; the lists after each are examples, not the full rule.
 `carrier-build` builds to them and `carrier-review` checks them.
 
@@ -449,8 +451,8 @@ principles behind them; the lists after each are examples, not the full rule.
    real parcel. Every option and service field appears in the schema, the
    form and every translation, and every `{placeholder}` in a text is filled.
 7. **Ship it as users find it.** The README's install steps match where the
-   integration is listed. Once accepted into the HACS default list, the badge
-   says Default and the steps are "search HACS, install, restart". Before
+   integration is listed. Once accepted into the Marketplace default list, the badge
+   says Default and the steps are "search the Marketplace, install, restart". Before
    submitting to hacs/default, go through the points above: each review round
    costs a wait, and only one pull request per person can be open.
 
@@ -499,7 +501,7 @@ normaliser, a summary sensor, the calendar or the event logic.
   `_delivered` event, never also `_status_changed`. The payload is the
   full normalised parcel (including `raw`) plus the account's `device_id`. Event
   data is written to the recorder database, so `raw` there can hold personal
-  data (HACS reviewers flag it on every submission); it stays in for now
+  data (Marketplace reviewers flag it on every submission); it stays in for now
   because automations read it, and stripping it is a contract change for every
   carrier and the aggregator. Two things never go into `raw`: a code that opens
   or signs in to something (a locker PIN, a token), and live coordinates (see
@@ -546,7 +548,7 @@ normaliser, a summary sensor, the calendar or the event logic.
   a status to `AT_PICKUP_POINT` without one drops out of its total. A carrier
   whose statuses never actually reach `AT_PICKUP_POINT` (no pickup-point
   delivery method) is exempt — say so explicitly in that repo's own
-  `CLAUDE.md` so the gap reads as a decision, not an oversight.
+  `AGENTS.md` so the gap reads as a decision, not an oversight.
 - **`en_route_to_pickup_point` sensor (optional).** A carrier that can tell,
   before arrival, that a parcel is headed for a pickup point may expose it:
   `pickup is true` and `status != AT_PICKUP_POINT`, so it never overlaps

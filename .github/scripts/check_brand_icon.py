@@ -4,10 +4,10 @@
     python check_brand_icon.py                 # DOMAIN env, or .github/suite.json
     python check_brand_icon.py path/to/icon.png
 
-HACS reads ``custom_components/<domain>/brand/icon.png`` straight out of the
+The Marketplace reads ``custom_components/<domain>/brand/icon.png`` straight out of the
 repo, and the docs site republishes that same byte-for-byte file as the carrier
 tile. One bad export therefore lands in two user-facing places at once, and
-neither HACS nor hassfest looks at the pixels. This does.
+neither the Marketplace nor hassfest looks at the pixels. This does.
 
 The rules encode https://github.com/home-assistant/brands ("Image
 specification"), minus the one rule that does not survive contact with this
