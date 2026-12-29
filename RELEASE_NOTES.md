@@ -80,8 +80,8 @@ release notes for one (see `.github/scripts/ai_release_notes.js`).
   reasoning a commit body gives for *why* a change was built the way it was
   does not survive into the release, because the reader cannot act on it.
 - **Release notes are user-facing only.** Use the shared `##` house style
-  (`New features`, `Bug fixes`, `Other improvements`, `Credits`) and never
-  cross-reference other repos. A bullet is one line, optionally followed by
+  (`Breaking changes`, `New features`, `Bug fixes`, `Other improvements`,
+  `Credits`) and never cross-reference other repos. A bullet is one line, optionally followed by
   indented paragraphs that expand it — that indentation is what keeps them
   inside the bullet, so don't hard-wrap a bullet's own first line.
   A section with nothing to say is omitted rather than filled with a placeholder
@@ -91,6 +91,10 @@ release notes for one (see `.github/scripts/ai_release_notes.js`).
   reporting". It is still worth extending by hand for anyone who tested outside
   GitHub. Maintainers are never credited — the tester-request issues are opened
   by one, so the reporters are the commenters.
+- **A breaking change gets its own `Breaking changes` section, first in the
+  notes.** Say what stops working and what the user has to change, and link to
+  the page that lists the new names. The generator files a `feat!:` under
+  `New features`, so move it by hand before merging.
 - **A bullet's first line stays short, and the detail goes underneath it.**
   Both renderers — the mechanical one and the AI one in
   `.github/scripts/ai_release_notes.js` — emit exactly that shape, and

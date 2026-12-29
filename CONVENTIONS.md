@@ -471,12 +471,13 @@ normaliser, a summary sensor, the calendar or the event logic.
   `status`, `raw_status`, `delivered`, `delivered_at`, `planned_from`,
   `planned_to`, `pickup`, `pickup_point`, `url`, `weight`, `dimensions`,
   `history`, `raw`.
-- **`extra` replaces `raw`, one carrier at a time.** `extra` is an allowlist
+- **`extra` replaces `raw`, in two steps.** A carrier first adds `extra` after
+  `raw`; later `raw` is removed everywhere on one date. `extra` is an allowlist
   of the carrier's other useful, non-personal fields. The rules, the shared
   names and the `docs/api-fields.md` every carrier keeps are in
   [`EXTRA_FIELDS.md`](EXTRA_FIELDS.md); read it before touching either
-  attribute. What this section says about `raw` holds for carriers that have
-  not moved yet.
+  attribute. What this section says about `raw` holds for as long as a carrier
+  publishes it.
 - **`contents`** is `str | None`, top-level so it survives the aggregator's
   `raw` stripping. Precedence: the user's text (stored by `track_parcel` /
   `update_contents`) > a name the user set in the carrier's own account
@@ -515,13 +516,14 @@ normaliser, a summary sensor, the calendar or the event logic.
   **aggregator** re-emits these under a unified prefix with `raw` stripped —
   onboard a new carrier there by adding its HA domain to `KNOWN_CARRIERS` +
   `CARRIER_EVENT_PREFIXES`, nothing else.
-- **Live delivery: the stop count in `raw`, the position in a tracker.** While
+- **Live delivery: the stop count in `extra`, the position in a tracker.** While
   a parcel is `out_for_delivery`, a carrier that reports the driver's remaining
-  stops publishes them as `raw.stops_away` (`int | None`, `None` at any other
+  stops publishes them as `extra.stops_away` (`int`, left out at any other
   time); a carrier that only says "more than N" adds
-  `raw.stops_away_is_minimum`. It is not a canonical field, so the aggregator
-  does not carry it. The driver's position and the delivery address'
-  coordinates never reach `raw`, attributes or events. The position becomes an
+  `extra.stops_away_is_minimum`. A carrier that still has `raw` keeps both there
+  too, with `stops_away` as `None` at any other time. The driver's position and
+  the delivery address' coordinates never reach `raw`, `extra`, attributes or
+  events. The position becomes an
   opt-in `device_tracker` per out-for-delivery parcel (off by default, set in
   the options; ha-amazon is the reference), built only once a real position
   has been seen on that carrier. The address' coordinates are never published.

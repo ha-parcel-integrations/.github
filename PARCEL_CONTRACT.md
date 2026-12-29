@@ -31,8 +31,9 @@ is a bug.
    UTC.
 5. **`raw` is being replaced by `extra`.** `extra` takes the last place in the
    order above and holds a small selection of the carrier's other fields; see
-   [`EXTRA_FIELDS.md`](EXTRA_FIELDS.md). A carrier that has not moved yet still
-   publishes `raw`, the full carrier record. Exceptions are listed in
+   [`EXTRA_FIELDS.md`](EXTRA_FIELDS.md). Until `raw` is removed from the whole
+   suite, a carrier publishes the full carrier record in `raw`, before `extra`.
+   What `raw` never holds is listed in
    `CONVENTIONS.md`, such as codes that open or sign in to something.
 
 ---

@@ -4,10 +4,16 @@ Applies to every carrier integration. `PARCEL_CONTRACT.md` covers the fields
 every parcel has. This file covers everything else a carrier sends: what we
 publish under `extra`, what we leave out, and where that is written down.
 
-**Transition.** `extra` replaces `raw`, which held the full carrier record. A
-carrier moves over in one breaking release and never publishes both. Until
-then its `raw` follows the rules in `CONVENTIONS.md`. ha-dragonfly is the
-reference.
+**Transition.** `extra` replaces `raw`, which held the full carrier record, in
+two steps:
+
+1. A carrier adds `extra` after an unchanged `raw`, as a `feat:`. Fields we add
+   ourselves, such as `stops_away`, are in both.
+2. `raw` is removed from the whole suite on one announced date, as a `feat!:`.
+
+Until step 2 `raw` follows the rules in `CONVENTIONS.md`. A carrier that has not
+been released yet publishes only `extra`. ha-dragonfly and ha-airmee dropped
+`raw` in one go; they are the reference for `extra` itself.
 
 ---
 
@@ -27,7 +33,8 @@ are written to the recorder database.
 
 ## 2. Shape
 
-- One flat dict, in the place `raw` had: last in the parcel.
+- One flat dict, last in the parcel.
+- Kept out of the recorder, like `raw`: list it in `_unrecorded_attributes`.
 - Always present. Nothing to publish is `{}`.
 - A field without a value is left out, not `None`. `False` and `0` are values.
 - Names are `snake_case`.
