@@ -111,6 +111,9 @@ with one row per field:
   - The same field name in two records is not proof that they are the same.
     When in doubt, keep two lists.
 - The README links to it from the section on parcel attributes.
+- `AGENTS.md` says when to update it: in the same commit that adds a field or
+  value, starts or stops using a field, or confirms a type. The test in section 6
+  does not catch a stale *Used by*, *Type* or *Why*. The template has the text.
 
 ## 6. Tests
 
