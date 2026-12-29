@@ -7,7 +7,8 @@ const MARKER = "<!-- suite-pr-review";
 // author_association would not tell it who maintains the suite.
 const MAINTAINERS = new Set(["peter-mdf"]);
 const SUITE_DOCUMENTS = ["CONVENTIONS.md", "PARCEL_CONTRACT.md"];
-const REPO_DOCUMENT = "CLAUDE.md";
+// The first one found counts; CLAUDE.md is for repositories that have not moved yet.
+const REPO_DOCUMENTS = ["AGENTS.md", "CLAUDE.md"];
 const MAX_REVIEWS_PER_RUN = 10;
 const MAX_FINDINGS = 10;
 const MAX_PROBLEM_LENGTH = 1500;
@@ -29,7 +30,7 @@ const SCHEMA = {
             description: "Path of the changed file, or an empty string when the finding is about the commits.",
           },
           line: { type: "integer", description: "Line number in the new version of the file, or 0." },
-          document: { type: "string", enum: [...SUITE_DOCUMENTS, REPO_DOCUMENT] },
+          document: { type: "string", enum: [...SUITE_DOCUMENTS, ...REPO_DOCUMENTS] },
           rule: {
             type: "string",
             description: "One sentence or clause copied character for character from that document.",
@@ -60,9 +61,9 @@ What does not belong in the findings:
 - Anything CI already reports on the pull request: tests and coverage, Ruff lint and format, mypy, hassfest, HACS validation, translation key structure, and the commit subject prefix.
 - Problems that were there before this pull request.
 - Duties that are the maintainer's: releasing, version bumps, the aggregator and docs site follow-up, repository settings.
-- A deviation the repository's own CLAUDE.md records as deliberate.
+- A deviation the repository's own AGENTS.md or CLAUDE.md records as deliberate.
 
-CONVENTIONS.md applies to every repository. PARCEL_CONTRACT.md applies to carrier integrations and the aggregator. CLAUDE.md, when attached, holds this repository's own decisions.
+CONVENTIONS.md applies to every repository. PARCEL_CONTRACT.md applies to carrier integrations and the aggregator. AGENTS.md or CLAUDE.md, when attached, holds this repository's own decisions.
 
 An empty list is a normal and good outcome. Write in English.
 
@@ -118,7 +119,7 @@ function groundedFindings(findings, documents, files) {
 }
 
 function documentUrl(name, repository, baseRef) {
-  const [repo, ref] = name === REPO_DOCUMENT ? [repository, baseRef] : ["ha-parcel-integrations/.github", "main"];
+  const [repo, ref] = REPO_DOCUMENTS.includes(name) ? [repository, baseRef] : ["ha-parcel-integrations/.github", "main"];
   return `https://github.com/${repo}/blob/${ref}/${name}`;
 }
 
@@ -328,8 +329,13 @@ async function review({ github, core, owner, repo, number, manual, dryRun, botLo
   }
 
   const documents = Object.fromEntries(SUITE_DOCUMENTS.map((file) => [file, fs.readFileSync(file, "utf8")]));
-  const own = await fileAt(github, owner, repo, REPO_DOCUMENT, pull.base.ref);
-  if (own) documents[REPO_DOCUMENT] = own;
+  for (const name of REPO_DOCUMENTS) {
+    const own = await fileAt(github, owner, repo, name, pull.base.ref);
+    if (own) {
+      documents[name] = own;
+      break;
+    }
+  }
 
   const { paths, unread, material } = await gather(github, owner, repo, pull);
   const { findings, usage } = await askClaude(await token(), documents, material);

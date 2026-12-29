@@ -32,7 +32,7 @@ test("a finding needs a real rule, a changed file and plain text", () => {
   assert.strictEqual(ground(finding({ file: "" })).kept.length, 1);
   assert.strictEqual(ground(finding({ rule: "Every parcel must be sorted by its barcode." })).kept.length, 0);
   assert.strictEqual(ground(finding({ rule: "delivered" })).kept.length, 0);
-  assert.strictEqual(ground(finding({ document: "CLAUDE.md" })).kept.length, 0);
+  assert.strictEqual(ground(finding({ document: "AGENTS.md" })).kept.length, 0);
   assert.strictEqual(ground(finding({ file: "other.py" })).kept.length, 0);
   assert.strictEqual(ground(finding({ problem: "See https://example.com" })).kept.length, 0);
 });
@@ -61,7 +61,7 @@ test("the checklist names every attached document with its result", () => {
   const body = rendered([{ ...finding(), section: "`delivered`" }]);
   assert.match(body, /✅ \[CONVENTIONS\.md\]\(.+\): no conflicts found/);
   assert.match(body, /⚠️ \[PARCEL_CONTRACT\.md\]\(.+\): 1 finding\n/);
-  assert.doesNotMatch(body, /CLAUDE\.md/);
+  assert.doesNotMatch(body, /(AGENTS|CLAUDE)\.md/);
 });
 
 test("bots, drafts and release pull requests are skipped", () => {

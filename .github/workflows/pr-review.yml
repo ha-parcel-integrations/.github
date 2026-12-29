@@ -1,7 +1,7 @@
 name: Pull request review
 
 # Checks open pull requests across the organization against CONVENTIONS.md,
-# PARCEL_CONTRACT.md and the repository's CLAUDE.md. It runs here on a schedule
+# PARCEL_CONTRACT.md and the repository's AGENTS.md. It runs here on a schedule
 # so that pull requests from forks need no workflow of their own, and it only
 # reads their contents through the API.
 

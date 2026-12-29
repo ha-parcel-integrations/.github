@@ -220,9 +220,13 @@ def main() -> int:
         fail("manifest issue_tracker URL is not the canonical repository issue URL")
         failures += 1
 
-    claude = (root / "CLAUDE.md").read_text()
-    if CONVENTIONS not in claude:
-        fail("CLAUDE.md must point to the shared conventions")
+    # CLAUDE.md still counts while not every repository has moved to AGENTS.md.
+    instructions = next(
+        (root / name for name in ("AGENTS.md", "CLAUDE.md") if (root / name).is_file()),
+        None,
+    )
+    if instructions is None or CONVENTIONS not in instructions.read_text():
+        fail("AGENTS.md must exist and point to the shared conventions")
         failures += 1
 
     if (root / "docs" / "api").exists():
