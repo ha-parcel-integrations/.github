@@ -55,6 +55,15 @@ are written to the recorder database.
 | `stops_away` | `int` | Stops the driver has left before this one; only while `out_for_delivery` |
 | `stops_away_is_minimum` | `bool` | The carrier said "more than N" stops |
 | `delivery_photo_entity_id` | entity id | The `image` entity that holds the delivery photo |
+| `pickup_deadline` | ISO 8601 date, or datetime with offset if the carrier gives a time | Last day or moment to collect the parcel; never `planned_to` |
+| `service_name` | `str` | The carrier's own name for the service, as readable text; an internal code keeps the carrier's own field name |
+| `parcel_count` | `int` | Number of parcels in the shipment |
+| `origin_country` | ISO 3166-1 alpha-2 | Country the parcel was sent from; left out by a carrier that only delivers within one country |
+| `destination_country` | ISO 3166-1 alpha-2 | Country the parcel goes to; left out in the same case |
+| `last_mile_carrier` | `str` | Name of the other carrier that delivers the parcel |
+| `last_mile_tracking_code` | `str` | The parcel's tracking code at that carrier; no link |
+| `transit_days` | `int` | Days in transit, as counted by the carrier |
+| `signature_required` | `bool` | The recipient has to sign |
 
 ## 4. Every field gets a place
 
