@@ -471,8 +471,8 @@ normaliser, a summary sensor, the calendar or the event logic.
   `status`, `raw_status`, `delivered`, `delivered_at`, `planned_from`,
   `planned_to`, `pickup`, `pickup_point`, `url`, `weight`, `dimensions`,
   `history`, `raw`.
-- **`extra` replaces `raw`, in two steps.** A carrier first adds `extra` after
-  `raw`; later `raw` is removed everywhere on one date. `extra` is an allowlist
+- **`extra` replaces `raw`.** Most carriers switch in one breaking release; the
+  eight largest first publish both for a while. `extra` is an allowlist
   of the carrier's other useful, non-personal fields. The rules, the shared
   names and the `docs/api-fields.md` every carrier keeps are in
   [`EXTRA_FIELDS.md`](EXTRA_FIELDS.md); read it before touching either

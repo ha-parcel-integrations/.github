@@ -4,16 +4,17 @@ Applies to every carrier integration. `PARCEL_CONTRACT.md` covers the fields
 every parcel has. This file covers everything else a carrier sends: what we
 publish under `extra`, what we leave out, and where that is written down.
 
-**Transition.** `extra` replaces `raw`, which held the full carrier record, in
-two steps:
+**Transition.** `extra` replaces `raw`, which held the full carrier record.
+Most carriers do that in one breaking release (`feat!:`); ha-dragonfly and
+ha-airmee are the reference. The eight largest (ha-dhl, ha-amazon, ha-dpd,
+ha-dhl-nl, ha-gls, ha-postnl, ha-ups and ha-hermes) take two steps, so that
+dashboards can move first:
 
-1. A carrier adds `extra` after an unchanged `raw`, as a `feat:`. Fields we add
-   ourselves, such as `stops_away`, are in both.
-2. `raw` is removed from the whole suite on one announced date, as a `feat!:`.
+1. Add `extra` after an unchanged `raw`, as a `feat:`. Fields we add ourselves,
+   such as `stops_away`, are in both.
+2. Remove `raw` from all eight on one announced date, as a `feat!:`.
 
-Until step 2 `raw` follows the rules in `CONVENTIONS.md`. A carrier that has not
-been released yet publishes only `extra`. ha-dragonfly and ha-airmee dropped
-`raw` in one go; they are the reference for `extra` itself.
+As long as a carrier has `raw`, it follows the rules in `CONVENTIONS.md`.
 
 ---
 
