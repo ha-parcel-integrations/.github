@@ -518,8 +518,8 @@ normaliser, a summary sensor, the calendar or the event logic.
   `CARRIER_EVENT_PREFIXES`, nothing else.
 - **Live delivery: the stop count in `extra`, the position in a tracker.** While
   a parcel is `out_for_delivery`, a carrier that reports the driver's remaining
-  stops publishes them as `extra.stops_away` (`int`, left out at any other
-  time); a carrier that only says "more than N" adds
+  stops publishes them as `extra.stops_away` (`int`, the other stops before
+  yours, so `0` means you are next; left out at any other time); a carrier that only says "more than N" adds
   `extra.stops_away_is_minimum`. A carrier that still has `raw` keeps both there
   too, with `stops_away` as `None` at any other time. The driver's position and
   the delivery address' coordinates never reach `raw`, `extra`, attributes or

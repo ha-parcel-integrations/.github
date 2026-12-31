@@ -55,12 +55,17 @@ are written to the recorder database.
 - **Not sure two fields mean the same? Keep the carrier's name.** A wrong shared
   name is worse than two names.
 - A shared field most carriers can fill is a candidate for the parcel contract.
+- **`stops_away` never counts the recipient's own stop.** Convert a carrier that
+  does count it. `raw` and the driver tracker's `stops_remaining` may count
+  differently and stay as they are; `next_stop` on the tracker is the safe check.
+  Not confirmed how a carrier counts? Pass its number on and say so in
+  `docs/api-fields.md`.
 
 | Name | Type | Meaning |
 |---|---|---|
 | `live_eta` | ISO 8601 string with offset | The expected delivery moment, revised while the courier is on the way |
-| `stops_away` | `int` | Stops the driver has left before this one; only while `out_for_delivery` |
-| `stops_away_is_minimum` | `bool` | The carrier said "more than N" stops |
+| `stops_away` | `int` | Other stops the driver makes before yours; `0` means you are next. Only while `out_for_delivery`; left out when unknown, never `0` |
+| `stops_away_is_minimum` | `bool` | The carrier said "more than N" stops, so read `stops_away` as "at least" |
 | `delivery_photo_entity_id` | entity id | The `image` entity that holds the delivery photo |
 | `pickup_deadline` | ISO 8601 date, or datetime with offset if the carrier gives a time | Last day or moment to collect the parcel; never `planned_to` |
 | `pickup_point_street`, `pickup_point_city`, `pickup_point_postcode`, `pickup_point_country`, `pickup_point_address`, `pickup_point_type` | `str` | Where the pickup point is and what kind it is; never the recipient's own address |
