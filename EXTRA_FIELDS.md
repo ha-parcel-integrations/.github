@@ -65,6 +65,7 @@ are written to the recorder database.
 | `last_mile_tracking_code` | `str` | The parcel's tracking code at that carrier; no link |
 | `transit_days` | `int` | Days in transit, as counted by the carrier |
 | `signature_required` | `bool` | The recipient has to sign |
+| `direction` | `str`: `incoming` or `outgoing` | Whether the account holder receives or sent the parcel; left out for any other value |
 
 ## 4. Every field gets a place
 
