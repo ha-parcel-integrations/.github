@@ -96,9 +96,12 @@ with one row per field:
 |---|---|
 | Field | the path in the response |
 | Type | the type as the carrier sends it, with the known values or unit where that helps |
-| In `extra` as | the published name, or `–` |
+| In `extra` as | the published name, or `no` |
 | Used by the integration for | the contract fields it fills, or `–` |
 | Why | why it is or is not published |
+
+Every field that `raw` holds has a row, also one we rename or add ourselves. While
+`raw` exists and uses another name for it, the table has a column *In `raw` as*.
 
 - **Type** holds only what a real response has shown. Anything else is
   `not confirmed`. A field in `extra` always has a confirmed type. The type is
