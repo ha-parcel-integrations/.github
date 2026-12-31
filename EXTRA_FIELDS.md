@@ -90,6 +90,10 @@ restart**, with a link to report it. The warning holds **field names only, never
 values**. An object that is personal as a whole is listed as one entry, so
 nothing inside it is reported.
 
+A carrier whose record we build ourselves, from pages instead of an API reply
+(ha-amazon), has no such warning: nothing arrives in it unasked. A test checks
+that every field of the record has a place.
+
 Before a carrier's first release with `extra`, compare the two sets with a full
 real response. Otherwise every user gets a warning about fields we simply had
 not written down yet.
