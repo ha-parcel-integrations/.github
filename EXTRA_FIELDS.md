@@ -20,12 +20,18 @@ As long as a carrier has `raw`, it follows the rules in `CONVENTIONS.md`.
 
 ## 1. What goes into `extra`
 
-`extra` is an allowlist. A field is published only when all three are true:
+`extra` is an allowlist, and a generous one. A field about the parcel or its
+delivery is published, unless:
 
-1. it is about the parcel or its delivery;
-2. it is not personal: no names, addresses, phone numbers or account ids;
-3. it is useful in an automation or on a dashboard, and no contract field
-   already says it.
+1. it is personal: a name, a home address, a phone number, an account id;
+2. it is a secret: anything that opens or signs in to something;
+3. it only matters to the carrier itself: internal ids, depot and route codes,
+   display settings;
+4. a contract field already says it;
+5. it is an object or a list that cannot be one plain value.
+
+So the order number, the sender's reference, the note on where the parcel was
+left, the last day to collect it and the address of a pickup point are all fine.
 
 Never in `extra`, opt-in or not: a code that opens or signs in to something (a
 locker PIN, a pickup code, a token), a link that opens without signing in, and
@@ -57,6 +63,10 @@ are written to the recorder database.
 | `stops_away_is_minimum` | `bool` | The carrier said "more than N" stops |
 | `delivery_photo_entity_id` | entity id | The `image` entity that holds the delivery photo |
 | `pickup_deadline` | ISO 8601 date, or datetime with offset if the carrier gives a time | Last day or moment to collect the parcel; never `planned_to` |
+| `pickup_point_street`, `pickup_point_city`, `pickup_point_postcode`, `pickup_point_country`, `pickup_point_address`, `pickup_point_type` | `str` | Where the pickup point is and what kind it is; never the recipient's own address |
+| `order_number` | `str` | The number of the order at the shop |
+| `customer_reference` | `str` | The sender's own reference for the parcel |
+| `minimum_age` | `int` | The youngest age at which someone may receive the parcel |
 | `service_name` | `str` | The carrier's own name for the service, as readable text; an internal code keeps the carrier's own field name |
 | `parcel_count` | `int` | Number of parcels in the shipment |
 | `origin_country` | ISO 3166-1 alpha-2 | Country the parcel was sent from; left out by a carrier that only delivers within one country |
@@ -104,8 +114,10 @@ Every field that `raw` holds has a row, also one we rename or add ourselves. Whi
 `raw` exists and uses another name for it, the table has a column *In `raw` as*.
 
 - **Type** holds only what a real response has shown. Anything else is
-  `not confirmed`. A field in `extra` always has a confirmed type. The type is
-  documentation: the integration does not check it.
+  `not confirmed`. A field may be in `extra` before its type is confirmed, as long
+  as its name says clearly what it is. `build_extra` therefore passes on a single
+  text, number or yes/no only, never an object or a list. The types are not
+  checked beyond that.
 - The text says "the carrier", not its name, so it reads the same in every
   repository.
 - It holds field names, types and what the fields are for. Endpoints, sample responses,
@@ -136,4 +148,5 @@ Every field that `raw` holds has a row, also one we rename or add ourselves. Whi
 - The known sample responses log no unknown field.
 - An unknown field is logged once, and no value is in the log.
 - `docs/api-fields.md` lists exactly the fields in `extra_fields.py`, each
-  under its own heading, and every field in `extra` has a confirmed type.
+  under its own heading. The published fields without a confirmed type are listed
+  in the test, so a new one is a deliberate choice.
