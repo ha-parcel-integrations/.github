@@ -43,8 +43,9 @@ shared parts.
 - The generated release commit is the sole exception and is exactly
   `Bump version to X.Y.Z` (or `X.Y.ZbN`).
 - Reference an issue in the subject where relevant (e.g. `… (#12)`).
-- A `Co-Authored-By: Claude …` trailer is allowed, on its own line at the end
-  after a blank line. No other trailers.
+- Any coding agent is welcome, and may be credited with a `Co-Authored-By: …`
+  trailer at the end of the message, after a blank line. Keep other "generated
+  by" lines out of a `feat:`/`fix:` body, because that body is published.
 
 ## Versioning & releases
 
@@ -286,6 +287,9 @@ across the suite; run it before adding a language and after changing one.
   Do not create — or re-create — a repo-local `docs/api/`; the shared
   `.gitignore` still excludes that path so a stray local scratch file can never
   be published, but it is no longer where notes belong.
+  Outside contributors cannot see that repo and are not expected to: put
+  newly found API details in the pull request description, and the maintainer
+  files them.
 - **Agent instructions live in `AGENTS.md`**, the file every coding agent reads.
   Don't add a `CLAUDE.md` next to it: Claude Code then skips `AGENTS.md`.
 - `AGENTS.md` holds only HA-integration decisions (lifecycle, entities, options

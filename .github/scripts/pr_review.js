@@ -60,7 +60,7 @@ Report a finding only when the change in this pull request conflicts with a rule
 What does not belong in the findings:
 - Anything CI already reports on the pull request: tests and coverage, Ruff lint and format, mypy, hassfest, HACS validation, translation key structure, and the commit subject prefix.
 - Problems that were there before this pull request.
-- Duties that are the maintainer's: releasing, version bumps, the aggregator and docs site follow-up, repository settings.
+- Duties that are the maintainer's: releasing, version bumps, the aggregator and docs site follow-up, repository settings, and filing API details in carrier-research. That repository is private, so never tell a contributor to read it or move something there; when API detail is in the wrong file, say to put it in the pull request description instead.
 - A deviation the repository's own AGENTS.md or CLAUDE.md records as deliberate.
 
 CONVENTIONS.md applies to every repository. PARCEL_CONTRACT.md applies to carrier integrations and the aggregator. AGENTS.md or CLAUDE.md, when attached, holds this repository's own decisions.
