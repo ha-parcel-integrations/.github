@@ -25,11 +25,15 @@ const TRAILER = /^(?:Co-Authored-By|Signed-off-by|Reviewed-by|Refs):\s/i;
 // An issue reference may sit in the body instead of the subject; it still
 // owes the bullet its "(#N)" and the reporter their credit.
 const BODY_ISSUE_REF = /^(?:Refs?|Fix(?:es|ed)?|Close[sd]?|Resolve[sd]?):?\s+(#\d+(?:\s*,\s*#\d+)*)\s*$/i;
-const SUBJECT_ISSUE_REF = /\(#(\d+)\)/g;
+const SUBJECT_ISSUE_REF = /\((#\d+(?:\s*,\s*#\d+)*)\)/g;
 // A squash merge composes the body from the squashed subjects, which are
 // already the bullets above.
 const SQUASHED_SUBJECT = /^\* /;
 const LIST_MARKER = /^\s*[-*] /;
+
+function issueNumbers(refs) {
+  return [...refs.matchAll(/#(\d+)/g)].map((ref) => ref[1]);
+}
 
 function commitDetails(bodyLines) {
   const lines = bodyLines
@@ -122,10 +126,10 @@ async function changesSinceRelease(github, context, tag, head) {
     const [subject, ...rest] = commit.commit.message.split("\n");
     const match = RELEASE_SUBJECT.exec(subject);
     if (!match) return [];
-    const subjectIssues = [...match[3].matchAll(SUBJECT_ISSUE_REF)].map((ref) => ref[1]);
+    const subjectIssues = [...match[3].matchAll(SUBJECT_ISSUE_REF)].flatMap((ref) => issueNumbers(ref[1]));
     const bodyIssues = rest.flatMap((line) => {
       const ref = BODY_ISSUE_REF.exec(line.trim());
-      return ref ? [...ref[1].matchAll(/#(\d+)/g)].map((number) => number[1]) : [];
+      return ref ? issueNumbers(ref[1]) : [];
     });
     const issues = [...new Set([...subjectIssues, ...bodyIssues])];
     const unlisted = issues.filter((number) => !subjectIssues.includes(number));
@@ -287,3 +291,5 @@ module.exports = async ({ github, context, core }) => {
   core.notice(`Proposing ${version} (${tag} + ${changes.length} change(s)).`);
   core.info(`Release notes:\n${notes}`);
 };
+
+module.exports.changesSinceRelease = changesSinceRelease;
